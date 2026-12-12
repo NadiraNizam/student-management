@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduPulse — Student Management System</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Toast notification container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- AUTHENTICATION SCREEN (LOGIN / STAFF SIGNUP) -->
+  <main id="auth-screen" class="auth-screen">
+    <div class="auth-shell">
+      <section class="auth-brand-panel">
+        <div class="brand-mark">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+            <path d="M6 12v5c3 3 9 3 12 0v-5" />
+          </svg>
+          <span>EduPulse SMS</span>
+        </div>
+
+        <div class="auth-hero-copy">
+          <h1>Academic Registry &amp; Student Operations</h1>
+          <p>
+            Manage student admissions, academic standing, program rosters, and enrollment records in one unified database-backed workspace.
+          </p>
+        </div>
+
+        <div class="demo-box">
+          <div class="demo-box-title">Quick Demo Access</div>
+          <div class="demo-accounts">
+            <button type="button" class="demo-chip" data-demo-user="admin" data-demo-pass="admin123">
+              <div>
+                <strong>Administrator</strong>
+                <span>admin / admin123</span>
+              </div>
+              <span class="demo-chip-action">Fill</span>
+            </button>
+            <button type="button" class="demo-chip" data-demo-user="registrar" data-demo-pass="staff123">
+              <div>
+                <strong>Registrar Staff</strong>
+                <span>registrar / staff123</span>
+              </div>
+              <span class="demo-chip-action">Fill</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="auth-form-panel">
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab active" data-auth-tab="login" role="tab" aria-selected="true">
+            Sign In
+          </button>
+          <button type="button" class="auth-tab" data-auth-tab="signup" role="tab" aria-selected="false">
+            Staff Sign Up
+          </button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form" class="auth-form" novalidate>
+          <div class="auth-form-header">
+            <h2>Welcome back</h2>
+            <p>Sign in with your staff username or email address.</p>
+          </div>
+
+          <div id="login-alert" class="form-alert hidden" role="alert"></div>
+
+          <div class="field">
+            <label for="login-username">Username or Email</label>
+            <input id="login-username" name="username" type="text" autocomplete="username" placeholder="e.g. admin" required />
+          </div>
+
+          <div class="field">
+            <label for="login-password">Password</label>
+            <div class="password-wrap">
+              <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required />
+              <button type="button" class="toggle-password" data-target="login-password" aria-label="Show password">Show</button>
+            </div>
+          </div>
+
+          <button type="submit" id="login-submit" class="btn btn-primary btn-block">
+            Sign In to Dashboard
+          </button>
+        </form>
+
+        <!-- Staff Registration Form -->
+        <form id="signup-form" class="auth-form hidden" novalidate>
+          <div class="auth-form-header">
+            <h2>Create Staff Account</h2>
+            <p>Register a new registrar or faculty staff login.</p>
+          </div>
+
+          <div id="signup-alert" class="form-alert hidden" role="alert"></div>
+
+          <div class="field">
+            <label for="signup-fullname">Full Name</label>
+            <input id="signup-fullname" name="full_name" type="text" placeholder="e.g. Morgan Ellis" required />
+            <span class="field-error" data-error-for="signup-full_name"></span>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="signup-username">Username</label>
+              <input id="signup-username" name="username" type="text" placeholder="m.ellis" required />
+              <span class="field-error" data-error-for="signup-username"></span>
+            </div>
+            <div class="field">
+              <label for="signup-email">Staff Email</label>
+              <input id="signup-email" name="email" type="email" placeholder="morgan@edupulse.edu" required />
+              <span class="field-error" data-error-for="signup-email"></span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="signup-password">Password</label>
+            <div class="password-wrap">
+              <input id="signup-password" name="password" type="password" placeholder="Minimum 6 characters" required />
+              <button type="button" class="toggle-password" data-target="signup-password" aria-label="Show password">Show</button>
+            </div>
+            <span class="field-error" data-error-for="signup-password"></span>
+          </div>
+
+          <button type="submit" id="signup-submit" class="btn btn-primary btn-block">
+            Create Account &amp; Continue
+          </button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <!-- AUTHENTICATED APPLICATION SHELL -->
+  <div id="app-shell" class="app-shell hidden">
+    <aside class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-top">
+        <div class="brand-mark brand-mark-dark">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+            <path d="M6 12v5c3 3 9 3 12 0v-5" />
+          </svg>
+          <span>EduPulse SMS</span>
+        </div>
+
+        <nav class="nav-list">
+          <button type="button" class="nav-item active" data-view="dashboard">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            <span>Dashboard</span>
+          </button>
+          <button type="button" class="nav-item" data-view="register">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+            <span>Register Student</span>
+          </button>
+          <button type="button" class="nav-item" data-view="directory">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Student Directory</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-card">
+          <div id="user-avatar" class="avatar">A</div>
+          <div class="user-meta">
+            <div id="user-fullname" class="user-name">Administrator</div>
+            <div id="user-role" class="user-role">admin</div>
+          </div>
+        </div>
+        <button type="button" id="logout-btn" class="btn btn-ghost btn-block">
+          Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title" class="page-title">Dashboard</h1>
+          <p id="page-subtitle" class="page-subtitle">Real-time overview of student enrollment and academic standing.</p>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" id="topbar-register-btn" class="btn btn-primary">
+            + Register Student
+          </button>
+        </div>
+      </header>
+
+      <div class="content-wrap">
+        <!-- VIEW 1: DASHBOARD -->
+        <section id="view-dashboard" class="view-section">
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <div class="kpi-label">Total Students</div>
+              <div id="kpi-total" class="kpi-value">0</div>
+              <div class="kpi-foot">All records in database</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-label">Active Enrollment</div>
+              <div id="kpi-active" class="kpi-value kpi-success">0</div>
+              <div class="kpi-foot">Currently attending</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-label">Average GPA</div>
+              <div id="kpi-gpa" class="kpi-value kpi-accent">0.00</div>
+              <div class="kpi-foot">4.00 grading scale</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-label">Graduated / On Leave</div>
+              <div id="kpi-other" class="kpi-value">0</div>
+              <div id="kpi-other-detail" class="kpi-foot">0 graduated, 0 on leave</div>
+            </article>
+          </div>
+
+          <div class="dashboard-grid">
+            <article class="panel">
+              <div class="panel-header">
+                <h2>Enrollment by Program</h2>
+                <span class="panel-badge">Distribution</span>
+              </div>
+              <div id="program-chart" class="bar-chart"></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-header">
+                <h2>Students by Year Level</h2>
+                <span class="panel-badge">Cohort</span>
+              </div>
+              <div id="year-chart" class="year-chart"></div>
+            </article>
+          </div>
+
+          <article class="panel">
+            <div class="panel-header">
+              <h2>Recently Registered Students</h2>
+              <button type="button" class="btn btn-link" data-nav-shortcut="directory">View All Students &rarr;</button>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Student ID</th>
+                    <th>Student Name</th>
+                    <th>Program</th>
+                    <th>Year</th>
+                    <th>GPA</th>
+                    <th>Status</th>
+                    <th class="text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="recent-students-body"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- VIEW 2: STUDENT REGISTRATION FORM -->
+        <section id="view-register" class="view-section hidden">
+          <article class="panel form-panel">
+            <div class="panel-header">
+              <div>
+                <h2>New Student Registration</h2>
+                <p class="panel-desc">Complete the intake record below. Fields marked with * are required.</p>
+              </div>
+            </div>
+
+            <div id="register-alert" class="form-alert hidden" role="alert"></div>
+
+            <form id="student-register-form" novalidate>
+              <fieldset class="form-section">
+                <legend>1. Personal Information</legend>
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="reg-first-name">First Name *</label>
+                    <input id="reg-first-name" name="first_name" type="text" placeholder="e.g. Maya" required />
+                    <span class="field-error" data-error-for="reg-first_name"></span>
+                  </div>
+                  <div class="field">
+                    <label for="reg-last-name">Last Name *</label>
+                    <input id="reg-last-name" name="last_name" type="text" placeholder="e.g. Lin" required />
+                    <span class="field-error" data-error-for="reg-last_name"></span>
+                  </div>
+                  <div class="field">
+                    <label for="reg-email">Student Email *</label>
+                    <input id="reg-email" name="email" type="email" placeholder="maya.lin@university.edu" required />
+                    <span class="field-error" data-error-for="reg-email"></span>
+                  </div>
+                  <div class="field">
+                    <label for="reg-phone">Phone Number</label>
+                    <input id="reg-phone" name="phone" type="tel" placeholder="+1 (555) 234-5678" />
+                  </div>
+                  <div class="field">
+                    <label for="reg-dob">Date of Birth</label>
+                    <input id="reg-dob" name="date_of_birth" type="date" />
+                    <span class="field-error" data-error-for="reg-date_of_birth"></span>
+                  </div>
+                  <div class="field">
+                    <label for="reg-gender">Gender</label>
+                    <select id="reg-gender" name="gender">
+                      <option value="">Select gender</option>
+                      <option value="Female">Female</option>
+                      <option value="Male">Male</option>
+                      <option value="Non-binary">Non-binary</option>
+                      <option value="Prefer not to say">Prefer not to say</option>
+                    </select>
+                  </div>
+                  <div class="field field-span-2">
+                    <label for="reg-address">Residential Address</label>
+                    <input id="reg-address" name="address" type="text" placeholder="Street, City, State / Postal Code" />
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset class="form-section">
+                <legend>2. Academic Enrollment</legend>
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="reg-student-code">Student ID (Optional)</label>
+                    <input id="reg-student-code" name="student_code" type="text" placeholder="Auto-generated if blank (e.g. STU-2026-0009)" />
+                    <span class="field-error" data-error-for="reg-student_code"></span>
+                  </div>
+                  <div class="field">
+                    <label for="reg-program">Academic Program *</label>
+                    <input id="reg-program" name="program" type="text" list="program-suggestions" placeholder="e.g. Computer Science" required />
+                    <datalist id="program-suggestions">
+                      <option value="Computer Science"></option>
+                      <option value="Data Science"></option>
+                      <option value="Business Administration"></option>
+                      <option value="Electrical Engineering"></option>
+                      <option value="Psychology"></option>
+                      <option value="Biology"></option>
+                      <option value="Mathematics"></option>
+                    </datalist>
+                    <span class="field-error" data-error-for="reg-program"></span>
+                  </div>
+                  <div class="field">
+                    <label for="reg-year">Year Level *</label>
+                    <select id="reg-year" name="year_level" required>
+                      <option value="1">Year 1 (Freshman)</option>
+                      <option value="2">Year 2 (Sophomore)</option>
+                      <option value="3">Year 3 (Junior)</option>
+                      <option value="4">Year 4 (Senior)</option>
+                      <option value="5">Year 5 (Graduate)</option>
+                      <option value="6">Year 6 (Doctoral)</option>
+                    </select>
+                    <span class="field-error" data-error-for="reg-year_level"></span>
+                  </div>
+                  <div class="field">
+                    <label for="reg-status">Enrollment Status *</label>
+                    <select id="reg-status" name="enrollment_status" required>
+                      <option value="Active">Active</option>
+                      <option value="On Leave">On Leave</option>
+                      <option value="Graduated">Graduated</option>
+                      <option value="Inactive">Inactive</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="reg-gpa">Current GPA (0.00 - 4.00)</label>
+                    <input id="reg-gpa" name="gpa" type="number" step="0.01" min="0" max="4" placeholder="e.g. 3.75" />
+                    <span class="field-error" data-error-for="reg-gpa"></span>
+                  </div>
+                  <div class="field">
+                    <label for="reg-enrolled-date">Enrolled Date *</label>
+                    <input id="reg-enrolled-date" name="enrolled_date" type="date" required />
+                    <span class="field-error" data-error-for="reg-enrolled_date"></span>
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset class="form-section">
+                <legend>3. Guardian / Emergency Contact</legend>
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="reg-guardian-name">Guardian Full Name</label>
+                    <input id="reg-guardian-name" name="guardian_name" type="text" placeholder="Parent or emergency contact name" />
+                  </div>
+                  <div class="field">
+                    <label for="reg-guardian-phone">Guardian Phone</label>
+                    <input id="reg-guardian-phone" name="guardian_phone" type="tel" placeholder="+1 (555) 987-6543" />
+                  </div>
+                </div>
+              </fieldset>
+
+              <div class="form-actions">
+                <button type="reset" class="btn btn-secondary">Clear Form</button>
+                <button type="submit" id="register-submit-btn" class="btn btn-primary">
+                  Register Student
+                </button>
+              </div>
+            </form>
+          </article>
+        </section>
+
+        <!-- VIEW 3: STUDENT DIRECTORY -->
+        <section id="view-directory" class="view-section hidden">
+          <article class="panel">
+            <div class="toolbar">
+              <div class="toolbar-filters">
+                <div class="search-box">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  <input id="dir-search" type="search" placeholder="Search by name, ID, email, or program..." />
+                </div>
+
+                <select id="dir-program" aria-label="Filter by program">
+                  <option value="">All Programs</option>
+                </select>
+
+                <select id="dir-status" aria-label="Filter by enrollment status">
+                  <option value="">All Statuses</option>
+                  <option value="Active">Active</option>
+                  <option value="On Leave">On Leave</option>
+                  <option value="Graduated">Graduated</option>
+                  <option value="Inactive">Inactive</option>
+                </select>
+
+                <select id="dir-year" aria-label="Filter by year level">
+                  <option value="">All Years</option>
+                  <option value="1">Year 1</option>
+                  <option value="2">Year 2</option>
+                  <option value="3">Year 3</option>
+                  <option value="4">Year 4</option>
+                  <option value="5">Year 5</option>
+                  <option value="6">Year 6</option>
+                </select>
+              </div>
+
+              <div class="toolbar-actions">
+                <button type="button" id="export-csv-btn" class="btn btn-secondary">
+                  Export CSV
+                </button>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th data-sort="student_code" class="sortable">Student ID</th>
+                    <th data-sort="last_name" class="sortable">Student</th>
+                    <th data-sort="program" class="sortable">Program</th>
+                    <th data-sort="year_level" class="sortable">Year</th>
+                    <th data-sort="gpa" class="sortable">GPA</th>
+                    <th data-sort="enrollment_status" class="sortable">Status</th>
+                    <th data-sort="enrolled_date" class="sortable">Enrolled</th>
+                    <th class="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="directory-body"></tbody>
+              </table>
+            </div>
+
+            <div class="pagination-bar">
+              <div id="dir-summary" class="pagination-info">Showing 0 students</div>
+              <div class="pagination-controls">
+                <button type="button" id="prev-page-btn" class="btn btn-secondary btn-sm">Previous</button>
+                <span id="page-indicator" class="page-indicator">Page 1 of 1</span>
+                <button type="button" id="next-page-btn" class="btn btn-secondary btn-sm">Next</button>
+              </div>
+            </div>
+          </article>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- STUDENT DETAIL / EDIT MODAL -->
+  <div id="student-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="modal-title">Student Record</h2>
+          <p id="modal-subtitle" class="modal-subtitle"></p>
+        </div>
+        <button type="button" id="modal-close-btn" class="icon-close" aria-label="Close modal">&times;</button>
+      </div>
+
+      <div id="modal-alert" class="form-alert hidden" role="alert"></div>
+
+      <form id="student-edit-form" novalidate>
+        <input type="hidden" id="edit-id" name="id" />
+        <div class="form-grid">
+          <div class="field">
+            <label for="edit-student-code">Student ID *</label>
+            <input id="edit-student-code" name="student_code" type="text" required />
+          </div>
+          <div class="field">
+            <label for="edit-status">Status *</label>
+            <select id="edit-status" name="enrollment_status" required>
+              <option value="Active">Active</option>
+              <option value="On Leave">On Leave</option>
+              <option value="Graduated">Graduated</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="edit-first-name">First Name *</label>
+            <input id="edit-first-name" name="first_name" type="text" required />
+          </div>
+          <div class="field">
+            <label for="edit-last-name">Last Name *</label>
+            <input id="edit-last-name" name="last_name" type="text" required />
+          </div>
+          <div class="field">
+            <label for="edit-email">Email *</label>
+            <input id="edit-email" name="email" type="email" required />
+          </div>
+          <div class="field">
+            <label for="edit-phone">Phone</label>
+            <input id="edit-phone" name="phone" type="tel" />
+          </div>
+          <div class="field">
+            <label for="edit-program">Program *</label>
+            <input id="edit-program" name="program" type="text" list="program-suggestions" required />
+          </div>
+          <div class="field">
+            <label for="edit-year">Year Level *</label>
+            <select id="edit-year" name="year_level" required>
+              <option value="1">Year 1</option>
+              <option value="2">Year 2</option>
+              <option value="3">Year 3</option>
+              <option value="4">Year 4</option>
+              <option value="5">Year 5</option>
+              <option value="6">Year 6</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="edit-gpa">GPA</label>
+            <input id="edit-gpa" name="gpa" type="number" step="0.01" min="0" max="4" />
+          </div>
+          <div class="field">
+            <label for="edit-enrolled-date">Enrolled Date *</label>
+            <input id="edit-enrolled-date" name="enrolled_date" type="date" required />
+          </div>
+          <div class="field">
+            <label for="edit-dob">Date of Birth</label>
+            <input id="edit-dob" name="date_of_birth" type="date" />
+          </div>
+          <div class="field">
+            <label for="edit-gender">Gender</label>
+            <select id="edit-gender" name="gender">
+              <option value="">Unspecified</option>
+              <option value="Female">Female</option>
+              <option value="Male">Male</option>
+              <option value="Non-binary">Non-binary</option>
+              <option value="Prefer not to say">Prefer not to say</option>
+            </select>
+          </div>
+          <div class="field field-span-2">
+            <label for="edit-address">Address</label>
+            <input id="edit-address" name="address" type="text" />
+          </div>
+          <div class="field">
+            <label for="edit-guardian-name">Guardian Name</label>
+            <input id="edit-guardian-name" name="guardian_name" type="text" />
+          </div>
+          <div class="field">
+            <label for="edit-guardian-phone">Guardian Phone</label>
+            <input id="edit-guardian-phone" name="guardian_phone" type="tel" />
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="modal-delete-btn" class="btn btn-danger">Delete Student</button>
+          <div class="modal-footer-right">
+            <button type="button" id="modal-cancel-btn" class="btn btn-secondary">Cancel</button>
+            <button type="submit" id="modal-save-btn" class="btn btn-primary">Save Changes</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
